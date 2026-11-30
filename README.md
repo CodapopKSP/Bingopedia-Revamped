@@ -1,97 +1,59 @@
 # Wikibingo
 
-A Wikipedia Bingo game where players navigate from a random starting article to find 5 articles in a row on their bingo grid. Explore Wikipedia while competing on the global leaderboard!
+A Wikipedia link game. You start on a random article with a 5×5 board of 25 others, and move only by
+clicking links. Land on a square to mark it; finish a row, column or diagonal to win.
+**Score = seconds × clicks**, lower is better. The clock pauses while articles load.
 
----
+## Running locally
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js (v18+)
-- MongoDB Atlas account (or local MongoDB)
-
-### Setup
-
-1. **Environment Setup**: Create `.env.local` in the repo root with MongoDB credentials:
-   ```bash
-   MONGODB_USERNAME=your_username
-   MONGODB_PASSWORD=your_password
-   MONGODB_CLUSTER=your_cluster.mongodb.net
-   ```
-
-2. **Install Dependencies**:
-   ```bash
-   npm install
-   cd app && npm install
-   ```
-
-3. **Run Development Servers**:
-   ```bash
-   # Terminal 1: Backend (Express dev server)
-   npm run dev:server
-   
-   # Terminal 2: Frontend (React + Vite)
-   cd app && npm run dev
-   ```
-
-4. **Open**: Navigate to `http://localhost:5173` (or the port shown in terminal)
-
-For detailed setup, see **[docs/QUICK_REFERENCE.md](./docs/QUICK_REFERENCE.md)**.
-
----
-
-## 📚 Documentation
-
-### Essential Documents
-- **[Product Requirements](./docs/PRODUCT_PRD.md)** - Complete product specifications and requirements
-- **[Quick Reference](./docs/QUICK_REFERENCE.md)** - Tech stack, commands, API endpoints, and project structure
-- **[Documentation Index](./docs/README.md)** - Complete documentation navigation
-
-### Key Documentation Areas
-- **Architecture**: [docs/architecture/](./docs/architecture/) - Technical decisions and patterns
-- **Design**: [docs/design/](./docs/design/) - UI/UX design system and component structure
-- **Skills**: [docs/skills/](./docs/skills/) - Implementation patterns and best practices by role
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React 18 + TypeScript + Vite
-- **Backend**: Node.js + Express (dev) / Vercel serverless functions (production)
-- **Database**: MongoDB Atlas
-- **Deployment**: Vercel
-
----
-
-## 📁 Project Structure
-
-```
-app/                    # Frontend React application
-  src/
-    features/           # Feature modules (game, article-viewer, leaderboard)
-    shared/             # Shared utilities and components
-api/                    # Vercel serverless API functions
-server/                 # Local Express development server
-core-assets/            # Preserved data and scripts
-docs/                   # Active documentation
+```bash
+npm install && (cd app && npm install)
+cp .env.example .env.local        # MongoDB credentials
+npm run dev:server                # API on :3001 (same handlers Vercel deploys)
+cd app && npm run dev             # app on :5173, proxies /api to :3001
 ```
 
----
+> The dev API talks to whatever database `.env.local` points at. If that's production, any score you
+> post locally is real.
 
-## 🎮 How It Works
+```bash
+npm test          # API validation + frontend logic (board, matching, article parsing)
+npm run typecheck # API types + full frontend build
+```
 
-1. Start with a random Wikipedia article
-2. Navigate through Wikipedia links to find articles on your bingo grid
-3. Complete a row, column, or diagonal to win
-4. Submit your score to compete on the global leaderboard
+## Layout
 
----
+```
+app/src/
+  game/       board logic (board.ts), game state (useGame.ts), card, trail, win dialog
+  article/    article reader, table of contents, Wikipedia content styles
+  home/       landing page, standings, game review
+  lib/        Wikipedia client (wiki.ts), API client, titles, formatting
+api/          Vercel serverless functions; shared code in api/_lib (underscore = not deployed as a route)
+server/       Express wrapper that runs the api/ handlers locally
+scripts/      one-off maintenance (backfill-found-squares.js, dry run unless --apply)
+core-assets/  source list and scripts that produce app/public/curatedArticles.json
+```
 
-## 📝 Development
+## How a game works
 
-- **Tests**: `npm test`
-- **Build**: `cd app && npm run build`
-- **Linting**: See individual package.json files for lint commands
+- **Dealing**: 26 articles are picked from 26 different categories in `curatedArticles.json`
+  (respecting group caps). They're checked against Wikipedia in one batch request: missing pages are
+  swapped for another article from the same category, redirects are resolved to canonical titles, and
+  two squares that point at the same page are deduplicated. The first pick is the starting article.
+- **Moving**: each click fetches the article's HTML from the Wikipedia REST API (redirects followed).
+  A click only counts once the article actually loads. Red links, files, categories and other
+  namespaces aren't playable.
+- **Matching**: a square is marked if the clicked link *or* the canonical title it resolved to matches
+  the square's stored *or* canonical title, so redirects on either side work.
+- **Saving**: a score stores the board, the trail (hits prefixed with `[Found] `) and `foundSquares`
+  (grid indices). The server recomputes the score, checks the trail is consistent with the clicks, and
+  checks that `foundSquares` contains a complete line.
+- **Shared games** live in `generated-games` and open at `/{16-char link}`.
 
-For more development details, see the [Quick Reference](./docs/QUICK_REFERENCE.md) and [Documentation Index](./docs/README.md).
+## Data
 
+`leaderboard` entries from before `foundSquares` existed are reconstructed in the review dialog from
+their `[Found]` tags, resolving board redirects when a tag doesn't match its square directly.
+`npm run backfill:found-squares` writes that result into the documents (prints a dry run without
+`--apply`).

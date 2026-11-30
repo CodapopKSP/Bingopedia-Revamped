@@ -1,9 +1,8 @@
-# Bingopedia Revamp .gitignore
+node_modules/
+dist/
+.vercel/
 
-# Environment variables
-.env.local
-.env*.local
-*.env.local
-
-# But allow .env.example as a template
+# Secrets — never commit these
+.env
+.env.*
 !.env.example

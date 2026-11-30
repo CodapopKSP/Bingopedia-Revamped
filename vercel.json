@@ -3,30 +3,25 @@
   "buildCommand": "cd app && npm run build",
   "outputDirectory": "app/dist",
   "rewrites": [
-    {
-      "source": "/api/leaderboard",
-      "destination": "/api/leaderboard"
-    },
-    {
-      "source": "/api/games",
-      "destination": "/api/games"
-    },
-    {
-      "source": "/api/logging",
-      "destination": "/api/logging"
-    },
-    {
-      "source": "/api/games/:hashedId",
-      "destination": "/api/games/[hashedId]"
-    },
-    {
-      "source": "/api/games/:gameId",
-      "destination": "/api/games/[hashedId]"
-    },
+    { "source": "/api/games/:hashedId", "destination": "/api/games/[hashedId]" },
+    { "source": "/((?!api/|assets/|_vercel/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wikimedia.org https://*.wikimedia.org https://*.wikipedia.org; connect-src 'self' https://en.wikipedia.org; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }
-

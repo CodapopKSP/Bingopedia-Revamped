@@ -1,12 +1,13 @@
 {
-  "name": "bingopedia-revamp-backend",
+  "name": "wikibingo",
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "dev:server": "ts-node-dev --respawn --transpile-only server/index.ts",
-    "build": "tsc",
-    "test": "vitest"
+    "test": "vitest run && npm --prefix app test -- --run",
+    "typecheck": "tsc --noEmit -p . && npm --prefix app run build",
+    "backfill:found-squares": "node scripts/backfill-found-squares.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -24,5 +25,3 @@
     "vitest": "^2.1.4"
   }
 }
-
-

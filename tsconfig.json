@@ -11,7 +11,8 @@
     "rootDir": ".",
     "resolveJsonModule": true
   },
-  "include": ["api/**/*.ts", "server/**/*.ts", "tests/**/*.ts"]
+  "include": ["api/**/*.ts", "server/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "app"]
 }
 
 
