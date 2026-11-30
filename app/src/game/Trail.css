@@ -1,0 +1,94 @@
+.trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  counter-reset: none;
+}
+
+.trail__step {
+  position: relative;
+}
+
+/* The connecting line between steps */
+.trail__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 23px;
+  top: 26px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--border);
+}
+
+.trail__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+button.trail__row {
+  cursor: pointer;
+}
+
+button.trail__row:hover:not(:disabled) {
+  background: var(--sunk);
+}
+
+button.trail__row:disabled {
+  cursor: default;
+}
+
+.trail__n {
+  flex: 0 0 32px;
+  font-size: 11px;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.trail__step:first-child .trail__n {
+  font-size: 11px;
+}
+
+.trail__title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.trail__daub {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+  border-radius: 47% 53% 51% 49%;
+  background: var(--dauber);
+  align-self: center;
+}
+
+.is-find .trail__title {
+  font-weight: 600;
+}
+
+.is-current .trail__row {
+  background: var(--sunk);
+}
+
+.is-current .trail__title {
+  font-weight: 600;
+}
+
+.trail__here {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-faint);
+}

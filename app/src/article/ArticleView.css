@@ -1,0 +1,282 @@
+.reader {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Indeterminate progress bar shown while the next article loads. */
+.reader__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.reader__progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: var(--primary);
+  animation: progress 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.reader--pending .reader__progress {
+  opacity: 1;
+}
+
+@keyframes progress {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.reader__scroll {
+  container: reader / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 64px;
+}
+
+.reader__bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+/* Solid once the article title has scrolled away (always solid on phones, where it holds the stats). */
+.reader__bar.is-solid {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom-color: var(--border);
+}
+
+.reader__bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--article-width);
+  min-height: 52px;
+  margin: 0 auto;
+  padding: 6px 20px 6px 32px;
+}
+
+.reader__bar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 160ms,
+    transform 160ms;
+}
+
+.reader__bar-title.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.reader__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.icon-btn.is-active {
+  background: var(--sunk);
+  color: var(--text);
+}
+
+.reader {
+  --article-width: 62rem;
+}
+
+.reader__article,
+.reader__skeleton,
+.reader__empty {
+  max-width: var(--article-width);
+  margin: 0 auto;
+  padding: 0 32px 96px;
+}
+
+.reader__head {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.reader__title {
+  margin-top: 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.reader--pending .wiki {
+  opacity: 0.55;
+  transition: opacity 200ms 120ms;
+}
+
+.reader__skeleton .reader__title {
+  margin-bottom: 30px;
+  color: var(--text-faint);
+}
+
+.reader__skeleton-line {
+  display: block;
+  height: 14px;
+  margin: 14px 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--sunk) 0%, var(--border) 50%, var(--sunk) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.reader__empty {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-top: 15vh;
+}
+
+.reader__empty h2 {
+  font-size: 34px;
+}
+
+.reader__notice {
+  /* Sticky: you're usually scrolled down to the link that failed. */
+  position: sticky;
+  top: 60px;
+  z-index: 9;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 46rem;
+  margin: 16px auto 0;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  font-size: 16px;
+}
+
+.reader__notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ---------- Contents popover ---------- */
+
+.toc {
+  position: relative;
+}
+
+.toc__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 10px 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  animation: dialog-in 160ms var(--ease-out);
+}
+
+.toc__label {
+  padding: 2px 12px 8px;
+}
+
+.toc__panel ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc__item {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toc__sub .toc__item {
+  padding-left: 28px;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.toc__item:hover {
+  background: var(--sunk);
+}
+
+.toc__item.is-active {
+  box-shadow: inset 3px 0 0 var(--primary);
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .reader__article,
+  .reader__skeleton,
+  .reader__empty {
+    padding: 16px 16px 120px;
+  }
+  .reader__bar-inner {
+    padding: 4px 6px 4px 8px;
+    min-height: 48px;
+  }
+  .reader__head {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+  }
+  .reader__notice {
+    margin: 12px 12px 0;
+  }
+}

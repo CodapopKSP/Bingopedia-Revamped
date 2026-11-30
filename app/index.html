@@ -2,9 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Wikibingo</title>
+    <meta name="description" content="Start on a random Wikipedia article and click links to complete a row on your bingo board." />
+    <meta property="og:title" content="Wikibingo" />
+    <meta property="og:description" content="Start on a random Wikipedia article and click links to complete a row on your bingo board." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://en.wikipedia.org" crossorigin />
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

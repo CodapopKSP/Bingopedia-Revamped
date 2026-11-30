@@ -1,0 +1,9 @@
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.boot .label {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}

@@ -1,0 +1,456 @@
+/* Typography and layout for Wikipedia (Parsoid) article HTML. */
+
+.wiki {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.wiki::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.wiki p {
+  margin: 0 0 1em;
+}
+
+.wiki h2,
+.wiki h3,
+.wiki h4,
+.wiki h5 {
+  clear: both;
+  scroll-margin-top: 64px;
+}
+
+.wiki h2 {
+  margin: 2em 0 0.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-heading);
+  font-size: 1.6em;
+  font-weight: 400;
+}
+
+.wiki h3 {
+  margin: 1.6em 0 0.45em;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.wiki h4,
+.wiki h5 {
+  margin: 1.4em 0 0.3em;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.wiki ul,
+.wiki ol {
+  margin: 0 0 1em;
+  padding-left: 1.6em;
+}
+
+.wiki li {
+  margin-bottom: 0.25em;
+}
+
+.wiki dl {
+  margin: 0 0 1em;
+}
+
+.wiki dt {
+  font-weight: 700;
+}
+
+.wiki dd {
+  margin-left: 1.6em;
+}
+
+.wiki blockquote {
+  margin: 1.2em 0;
+  padding: 0 0 0 1.2em;
+  border-left: 3px solid var(--border);
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.wiki sup,
+.wiki sub {
+  line-height: 0;
+}
+
+.wiki hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.wiki code,
+.wiki pre {
+  font-family: var(--font);
+  font-size: 0.82em;
+}
+
+.wiki pre {
+  padding: 12px;
+  overflow-x: auto;
+  background: var(--sunk);
+  border-radius: var(--radius);
+}
+
+/* ---------- Links ---------- */
+
+.wiki a[data-wb-title],
+.wiki a[data-wb-anchor] {
+  color: var(--link);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 160ms var(--ease-out),
+    color 120ms;
+  cursor: pointer;
+}
+
+.wiki a[data-wb-title]:hover {
+  color: var(--link-hover);
+  background-size: 100% 1px;
+}
+
+/* Already on your trail */
+.wiki a.is-visited {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--link) 50%, transparent);
+  text-underline-offset: 3px;
+}
+
+/* Clicked, now loading */
+.wiki a.is-pending {
+  color: var(--bg);
+  background: var(--link);
+  background-size: 100% 100%;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--link);
+}
+
+.reader--locked .wiki a[data-wb-title] {
+  color: inherit;
+  cursor: default;
+  background-size: 0 !important;
+}
+
+.wb-dead {
+  color: inherit;
+}
+
+/* ---------- Media ---------- */
+
+.wiki img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.wiki figure {
+  margin: 0.4em 0 1.2em 1.6em;
+  float: right;
+  clear: right;
+  max-width: min(300px, 45%);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.wiki figure.mw-halign-left {
+  float: left;
+  clear: left;
+  margin: 0.4em 1.6em 1.2em 0;
+}
+
+.wiki figure.mw-halign-center {
+  float: none;
+  margin: 1em auto;
+  max-width: 100%;
+  display: table;
+}
+
+.wiki figure.mw-halign-none,
+.wiki figure[typeof~='mw:File'] {
+  float: none;
+  margin: 1em 0;
+  max-width: 100%;
+}
+
+.wiki figure img {
+  display: block;
+  border-radius: 2px;
+}
+
+.wiki figcaption {
+  padding-top: 6px;
+  color: var(--text-soft);
+}
+
+.wiki .gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wiki .gallerybox {
+  width: auto !important;
+  max-width: 180px;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.wiki .gallerybox .thumb {
+  width: auto !important;
+}
+
+/* ---------- Boxes ---------- */
+
+.wiki .infobox,
+.wiki .sidebar {
+  float: right;
+  clear: right;
+  width: 300px !important;
+  max-width: 45%;
+  margin: 0.2em 0 1.4em 1.8em;
+  border: 1.5px solid var(--border-strong);
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.wiki .infobox th,
+.wiki .infobox td,
+.wiki .sidebar th,
+.wiki .sidebar td {
+  padding: 5px 8px;
+  vertical-align: top;
+  text-align: left;
+  border-top: 1px solid var(--border);
+}
+
+.wiki .infobox-above,
+.wiki .infobox caption,
+.wiki .sidebar-title {
+  padding: 10px 8px;
+  font-size: 1.25em;
+  font-weight: 600;
+  text-align: center !important;
+  background: transparent !important;
+}
+
+.wiki .infobox-header,
+.wiki .infobox th[colspan] {
+  text-align: center !important;
+  background: var(--sunk) !important;
+  font-size: 13px;
+}
+
+.wiki .infobox-image,
+.wiki .infobox-caption {
+  text-align: center !important;
+}
+
+.wiki .infobox img {
+  max-width: 100%;
+}
+
+.wiki .wb-table-scroll {
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.wiki .wikitable {
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.wiki .wikitable th,
+.wiki .wikitable td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+}
+
+.wiki .wikitable th {
+  background: var(--sunk);
+}
+
+.wiki .hatnote,
+.wiki .dablink {
+  margin: 0 0 1em;
+  padding-left: 1.2em;
+  font-style: italic;
+  font-size: 0.9em;
+  color: var(--text-soft);
+}
+
+.wiki .quotebox {
+  float: right;
+  max-width: 280px;
+  margin: 0.4em 0 1em 1.6em;
+  padding: 12px;
+  border: 1px solid var(--border);
+  font-size: 15px;
+}
+
+/* Navboxes are dense, link-rich and often the best route: keep them, make them compact. */
+.wiki .navbox {
+  clear: both;
+  width: 100%;
+  margin: 1.5em 0 0;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.wiki .navbox + .navbox {
+  margin-top: -1px;
+}
+
+.wiki .navbox table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.wiki .navbox th,
+.wiki .navbox td {
+  padding: 3px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.wiki .navbox-title,
+.wiki .navbox-title th {
+  padding: 6px 8px;
+  background: var(--sunk) !important;
+  font-weight: 600;
+  text-align: center;
+}
+
+.wiki .navbox-group {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 600;
+  background: var(--sunk) !important;
+}
+
+.wiki .navbar,
+.wiki .mw-collapsible-toggle {
+  display: none;
+}
+
+.wiki .hlist ul {
+  margin: 0;
+  padding: 0;
+}
+
+.wiki .hlist li {
+  display: inline;
+  margin: 0;
+}
+
+.wiki .hlist li:not(:last-child)::after {
+  content: ' · ';
+  font-weight: 700;
+  color: var(--text-faint);
+}
+
+.wiki .plainlist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Math: rendered as SVG images; the MathML copy is for screen readers. */
+.wiki .mwe-math-mathml-a11y {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.wiki .mwe-math-fallback-image-display {
+  display: block;
+  margin: 0.6em auto;
+}
+
+/* Template header colours (lavender, mint…) clash with the paper palette. */
+.wiki :is(.infobox, .sidebar, .navbox, .vertical-navbox) :is(th, td, div, caption)[style*='background'] {
+  background: var(--sunk) !important;
+  color: inherit !important;
+}
+
+.wiki table:not(.wikitable):not(.infobox):not(.navbox):not(.sidebar) {
+  max-width: 100%;
+}
+
+/* Inline style colors from templates fight dark mode; tone them down. */
+:root[data-theme='dark'] .wiki [style*='background'],
+:root[data-theme='dark'] .wiki [bgcolor] {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+:root[data-theme='dark'] .wiki .mwe-math-fallback-image-inline,
+:root[data-theme='dark'] .wiki .mwe-math-fallback-image-display {
+  filter: invert(0.9);
+}
+
+:root[data-theme='dark'] .wiki figure img,
+:root[data-theme='dark'] .wiki .infobox img {
+  background: #f3efe4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wiki [style*='background'],
+  :root:not([data-theme='light']) .wiki [bgcolor] {
+    background-color: transparent !important;
+    color: inherit !important;
+  }
+  :root:not([data-theme='light']) .wiki .mwe-math-fallback-image-inline,
+  :root:not([data-theme='light']) .wiki .mwe-math-fallback-image-display {
+    filter: invert(0.9);
+  }
+  :root:not([data-theme='light']) .wiki figure img,
+  :root:not([data-theme='light']) .wiki .infobox img {
+    background: #f3efe4;
+  }
+}
+
+/* Narrow reading pane (phones, or a small laptop with the board beside it): stop floating boxes. */
+@container reader (max-width: 760px) {
+  .wiki {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wiki figure,
+  .wiki figure.mw-halign-left,
+  .wiki .infobox,
+  .wiki .sidebar,
+  .wiki .quotebox {
+    float: none;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 1em 0;
+  }
+  .wiki figure img {
+    margin: 0 auto;
+  }
+  .wiki .navbox-group {
+    white-space: normal;
+  }
+}

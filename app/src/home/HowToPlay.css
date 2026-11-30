@@ -1,0 +1,25 @@
+.rules {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.rules li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.rules__heading {
+  margin: 20px 0 6px;
+  font-size: 16px;
+}
+
+.rules__notes {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+
+.rules__notes li {
+  margin-bottom: 4px;
+}

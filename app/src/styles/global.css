@@ -1,0 +1,284 @@
+/* ------------------------------------------------------------------
+   Wikibingo design tokens.
+   Neutral, Wikipedia-adjacent UI. One extra colour: the dauber mark.
+------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --sunk: #f6f7f8;
+  --hover: #eef0f2;
+  --text: #202122;
+  --text-soft: #54595d;
+  --text-faint: #72777d;
+  --border: #dadde1;
+  --border-strong: #a2a9b1;
+  --link: #3366cc;
+  --link-hover: #2a4b8d;
+  --primary: #3366cc;
+  --primary-hover: #2a4b8d;
+  --primary-text: #ffffff;
+  --dauber: #e0336b;
+  --dauber-text: #ffffff;
+  --dauber-soft: #fde8ef;
+  --danger: #d73333;
+  --focus: #3366cc;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Linux Libertine', 'Georgia', 'Times', serif;
+
+  --radius: 6px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101214;
+  --surface: #181b1f;
+  --sunk: #1e2226;
+  --hover: #262b30;
+  --text: #e8eaed;
+  --text-soft: #b4b9bf;
+  --text-faint: #8b9198;
+  --border: #31363c;
+  --border-strong: #4a5057;
+  --link: #88a3e8;
+  --link-hover: #b2c3f0;
+  --primary: #4a74d6;
+  --primary-hover: #5b84e4;
+  --primary-text: #ffffff;
+  --dauber: #f0457c;
+  --dauber-text: #ffffff;
+  --dauber-soft: #3a1d28;
+  --danger: #ff6b6b;
+  --focus: #88a3e8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #101214;
+    --surface: #181b1f;
+    --sunk: #1e2226;
+    --hover: #262b30;
+    --text: #e8eaed;
+    --text-soft: #b4b9bf;
+    --text-faint: #8b9198;
+    --border: #31363c;
+    --border-strong: #4a5057;
+    --link: #88a3e8;
+    --link-hover: #b2c3f0;
+    --primary: #4a74d6;
+    --primary-hover: #5b84e4;
+    --primary-text: #ffffff;
+    --dauber: #f0457c;
+    --dauber-text: #ffffff;
+    --dauber-soft: #3a1d28;
+    --danger: #ff6b6b;
+    --focus: #88a3e8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Small grey caption text */
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.btn--primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.btn--lg {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.btn--sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.text-link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* ---------- Fields ---------- */
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 30%, transparent);
+}
+
+.error-text {
+  font-size: 14px;
+  color: var(--danger);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

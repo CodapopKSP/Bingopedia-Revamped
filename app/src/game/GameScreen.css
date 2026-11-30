@@ -1,0 +1,340 @@
+.play {
+  display: grid;
+  /* The board is square, so the sidebar's width is limited by the viewport height as well:
+     leave room for the header, stats, line meter and a few rows of history. */
+  grid-template-columns: clamp(360px, min(36vw, calc(100dvh - 250px)), 640px) 1fr;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.play__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 12px 18px 0 20px;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.play__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.play__leave {
+  margin-left: -10px;
+  color: var(--text);
+}
+
+.play__main {
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.play__trail {
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+  flex: 1;
+  margin: 0 -8px;
+}
+
+.play__trail .trail {
+  flex: 1;
+  padding-bottom: 16px;
+}
+
+.play__trail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 4px 8px 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.play__trail-head span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+/* ---------- Stats ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.stats > div {
+  padding: 6px 0 8px;
+}
+
+.stats > div + div {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dd small {
+  font-size: 0.55em;
+  color: var(--text-faint);
+}
+
+.stats .is-paused {
+  color: var(--text-faint);
+}
+
+/* ---------- Closest-line meter ---------- */
+
+.line-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.line-meter__pips {
+  display: flex;
+  gap: 4px;
+}
+
+.line-meter__pips span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    transform 200ms var(--ease-out);
+}
+
+.line-meter__pips span.is-on {
+  border-color: var(--dauber);
+  background: var(--dauber);
+}
+
+.line-meter__text {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sheet .line-meter {
+  margin: 0 0 12px;
+}
+
+/* ---------- Won state ---------- */
+
+.won-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--dauber);
+  border-radius: var(--radius);
+  background: var(--dauber-soft);
+  font-size: 16px;
+}
+
+.won-banner strong {
+  color: var(--dauber);
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 16px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: toast 2.8s var(--ease-out) both;
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .toast {
+    left: calc(200px + 50%);
+  }
+}
+
+.toast__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toast .label {
+  color: var(--dauber);
+}
+
+.toast__daub {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 47% 53% 51% 49%;
+  background: var(--dauber);
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 959px) {
+  .play {
+    display: block;
+  }
+
+  .play__main {
+    height: 100dvh;
+  }
+
+  .play__mini {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .play__mini .stats {
+    display: flex;
+    gap: 14px;
+    border: 0;
+  }
+
+  .play__mini .stats > div {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+  }
+
+  .play__mini .stats dt {
+    font-size: 12px;
+  }
+
+  .play__mini .stats dd {
+    font-size: 17px;
+  }
+
+  /* The compact title in the bar has no room on phones. */
+  .play__main .reader__bar-title {
+    display: none;
+  }
+
+  .fab {
+    position: fixed;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 16px 0 12px;
+    border: 0;
+    border-radius: 28px;
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: var(--shadow);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fab--pulse {
+    animation: fab-pulse 600ms var(--ease-out);
+  }
+
+  @keyframes fab-pulse {
+    40% {
+      transform: scale(1.08);
+    }
+  }
+
+  .minicard {
+    width: 26px;
+    height: 26px;
+  }
+
+  .minicard rect {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.6;
+    opacity: 0.55;
+  }
+
+  .minicard rect.is-found {
+    fill: var(--dauber);
+    stroke: none;
+    opacity: 1;
+  }
+
+  .play__mobile-won {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px);
+    z-index: 30;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .sheet .card {
+    margin-bottom: 18px;
+  }
+
+  .sheet .trail {
+    margin: 0 -8px;
+  }
+
+  .toast {
+    top: 56px;
+    font-size: 15px;
+  }
+}

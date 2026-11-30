@@ -1,0 +1,130 @@
+.home {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -8px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.logo--sm {
+  font-size: 17px;
+}
+
+.home__notice {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  padding: 48px 0 56px;
+}
+
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(34px, 4.4vw, 52px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.hero__accent {
+  background: linear-gradient(transparent 62%, var(--dauber-soft) 62%, var(--dauber-soft) 92%, transparent 92%);
+}
+
+.hero p {
+  max-width: 34em;
+  margin-top: 16px;
+  font-size: 18px;
+  color: var(--text-soft);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.hero__example {
+  justify-self: end;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow);
+}
+
+.sharebox {
+  display: grid;
+  gap: 14px;
+}
+
+.sharebox__row {
+  display: flex;
+  gap: 8px;
+}
+
+.sharebox__row .input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.footer {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.footer a {
+  color: inherit;
+}
+
+@media (max-width: 820px) {
+  .home {
+    padding: 0 16px 32px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 28px 0 40px;
+  }
+  .hero p {
+    font-size: 17px;
+  }
+  .hero__actions .btn {
+    flex: 1;
+  }
+  .hero__example {
+    justify-self: center;
+  }
+}

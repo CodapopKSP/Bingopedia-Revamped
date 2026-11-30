@@ -1,0 +1,122 @@
+.dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  overflow: visible;
+}
+
+.dialog--sm {
+  width: 440px;
+}
+.dialog--md {
+  width: 600px;
+}
+.dialog--lg {
+  width: 880px;
+}
+
+.dialog::backdrop {
+  background: rgba(20, 18, 14, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.dialog[open] {
+  animation: dialog-in 220ms var(--ease-out);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+.dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.dialog__panel:focus {
+  outline: none;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 14px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog__title {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dialog__close {
+  margin: -6px -8px 0 0;
+}
+
+.dialog__body {
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    margin: auto 0 0;
+  }
+  .dialog__panel {
+    max-height: 92dvh;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+  }
+  .dialog[open] {
+    animation: sheet-in 260ms var(--ease-out);
+  }
+  .dialog__header {
+    padding: 16px 16px 12px 20px;
+  }
+  .dialog__body {
+    padding: 16px 20px 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .dialog__footer {
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .dialog__footer .btn {
+    flex: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

@@ -1,166 +1,132 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Analytics } from '@vercel/analytics/react'
-import { AppLayout } from './AppLayout'
-import { StartScreen } from '../features/game/StartScreen'
-import { GameScreen } from '../features/game/GameScreen'
-import { useGameState } from '../features/game/useGameState'
-import { ErrorBoundary } from '../shared/components/ErrorBoundary'
-import { ThemeProvider } from '../shared/theme/ThemeContext'
-import { logEvent } from '../shared/api/loggingClient'
+import type { LeaderboardEntry } from '../lib/api'
+import { ApiError } from '../lib/api'
+import { displayTitle, normalizeTitle } from '../lib/titles'
+import { resolveTitles } from '../lib/wiki'
+import { BOARD_SIZE } from '../game/board'
+import { GameScreen } from '../game/GameScreen'
+import { dealCard, loadCard, useGame } from '../game/useGame'
+import { Home } from '../home/Home'
+import './App.css'
 
-/**
- * Root application component that manages the main view state.
- * 
- * Handles navigation between the start screen and game screen.
- * Wraps components in error boundaries for graceful error handling.
- * 
- * @returns The root app component
- */
+const LINK_PATH = /^\/([A-Za-z0-9_-]{16})\/?$/
+
 export function App() {
-  const [view, setView] = useState<'start' | 'game'>('start')
-  const [gameLoadError, setGameLoadError] = useState<string | null>(null)
-  const onMatchRef = useRef<((title: string) => void) | undefined>(undefined)
+  const [game, controls] = useGame()
+  const [dealing, setDealing] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const inGame = game !== null
 
-  // Memoize onMatch callback to prevent useGameState from recreating registerNavigation on every render
-  // This prevents ArticleViewer from re-rendering every second when timer ticks
-  const onMatch = useCallback((title: string) => {
-    // Call the callback if it's been set
-    if (onMatchRef.current) {
-      onMatchRef.current(title)
-    }
-  }, []) // Empty deps - uses ref for latest value
+  const goHome = useCallback(
+    (replace = false) => {
+      controls.quit()
+      if (window.location.pathname !== '/') window.history[replace ? 'replaceState' : 'pushState'](null, '', '/')
+    },
+    [controls],
+  )
 
-  // Memoize options object to prevent useGameState from seeing it as a new object on every render
-  const gameStateOptions = useMemo(() => ({ onMatch }), [onMatch])
-
-  const [state, controls] = useGameState(gameStateOptions)
-
-  // Check for game in URL on mount (path-based or query param for backward compatibility)
-  useEffect(() => {
-    const pathname = window.location.pathname
-    const urlParams = new URLSearchParams(window.location.search)
-    
-    // Try path-based routing first: /{hashedId}
-    const pathHashedId = pathname.substring(1) // Remove leading slash
-    const isValidHashedId = pathHashedId && pathHashedId.length === 16 && /^[A-Za-z0-9_-]+$/.test(pathHashedId)
-    
-    // Fall back to query param for backward compatibility: ?game=uuid
-    const queryGameId = urlParams.get('game')
-    
-    const identifier = isValidHashedId ? pathHashedId : queryGameId
-
-    if (identifier) {
-      // Load game from URL (path-based or query param)
-      controls
-        .loadGameFromId(identifier)
-        .then(() => {
-          setView('game')
-          setGameLoadError(null)
-          // Clean up URL: remove query param if present, or update to path-based format
-          if (queryGameId) {
-            const newUrl = new URL(window.location.href)
-            newUrl.searchParams.delete('game')
-            window.history.replaceState({}, '', newUrl.toString())
-          } else if (isValidHashedId && pathname !== `/${pathHashedId}`) {
-            // Ensure path is correct
-            window.history.replaceState({}, '', `/${pathHashedId}`)
-          }
-        })
-        .catch((error) => {
-          console.error('Failed to load game from URL:', error)
-          setGameLoadError(error instanceof Error ? error.message : 'Failed to load game')
-          // Still allow starting a new game
-        })
-    }
-  }, [])
-
-  const handleStart = async () => {
-    setGameLoadError(null)
-    await controls.startNewGame()
-    // Log game_started event (non-blocking)
-    void logEvent('game_started')
-    setView('game')
-  }
-
-  const handleReplay = async (gameState: { gridCells: any[]; startingArticle: any; gameId?: string; hashedId?: string; gameType?: 'random' | 'repeat' }) => {
-    setGameLoadError(null)
+  const playRandom = useCallback(async () => {
+    setNotice(null)
+    setDealing('random')
     try {
-      // Prefer hashedId, fall back to gameId for backward compatibility
-      const identifier = gameState.hashedId || gameState.gameId
-      if (identifier) {
-        // Load from hashedId or gameId, preserving gameId if provided (for replay scenarios)
-        await controls.loadGameFromId(identifier, gameState.gameId)
-        
-        // Update URL to the game's link (path-based format: /{hashedId})
-        // Only update if we have a hashedId (16-character hash), not for legacy gameId (UUID)
-        if (gameState.hashedId && gameState.hashedId.length === 16 && /^[A-Za-z0-9_-]+$/.test(gameState.hashedId)) {
-          const newPath = `/${gameState.hashedId}`
-          if (window.location.pathname !== newPath) {
-            window.history.pushState({}, '', newPath)
-          }
-        }
-      } else if (gameState.gridCells && gameState.gridCells.length > 0 && gameState.startingArticle) {
-        // Start with provided state (reconstructed from bingoSquares/history)
-        await controls.startNewGame(gameState)
-        // Clear URL for reconstructed games (no shareable link)
-        if (window.location.pathname !== '/' || window.location.search) {
-          window.history.pushState({}, '', '/')
-        }
-      } else {
-        throw new Error('Cannot replay: missing game data')
-      }
-      setView('game')
-    } catch (error) {
-      console.error('Failed to replay game:', error)
-      setGameLoadError(error instanceof Error ? error.message : 'Failed to replay game')
+      const card = await dealCard()
+      controls.begin({ ...card, gameType: 'random' })
+      if (window.location.pathname !== '/') window.history.pushState(null, '', '/')
+    } catch (err) {
+      setNotice(`Couldn’t start a game: ${err instanceof Error ? err.message : 'unknown error'}`)
+      controls.quit()
+    } finally {
+      setDealing(null)
     }
-  }
+  }, [controls])
+
+  const playLink = useCallback(
+    async (link: string, push = true) => {
+      setNotice(null)
+      setDealing(link)
+      try {
+        const card = await loadCard(link)
+        controls.begin({ ...card, gameType: 'repeat' })
+        if (push && window.location.pathname !== `/${link}`) window.history.pushState(null, '', `/${link}`)
+      } catch (err) {
+        const missing = err instanceof ApiError && (err.status === 404 || err.status === 400)
+        setNotice(missing ? 'Game not found. Check the link.' : `Couldn’t load that game: ${err instanceof Error ? err.message : 'unknown error'}`)
+        goHome(true)
+      } finally {
+        setDealing(null)
+      }
+    },
+    [controls, goHome],
+  )
+
+  // Entries from before cards were stored separately: rebuild from the saved board.
+  const playEntry = useCallback(
+    async (entry: LeaderboardEntry) => {
+      if (entry.generatedGame) return playLink(entry.generatedGame)
+      const titles = entry.bingopediaGame ?? []
+      if (titles.length <= BOARD_SIZE) return
+      const resolved = await resolveTitles(titles)
+      const squares = titles.map((t) => ({ title: t, canonical: resolved.get(normalizeTitle(t))?.title ?? displayTitle(t) }))
+      controls.begin({ board: squares.slice(0, BOARD_SIZE), start: squares[BOARD_SIZE].canonical, gameType: 'repeat' })
+    },
+    [controls, playLink],
+  )
+
+  // Deep link: /{16-char link} opens a shared card.
+  const booted = useRef(false)
+  useEffect(() => {
+    if (booted.current) return
+    booted.current = true
+    const match = window.location.pathname.match(LINK_PATH)
+    if (match) void playLink(match[1], false)
+    else if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
+  }, [playLink])
+
+  // Browser back during a game returns home (GameScreen's beforeunload covers reloads).
+  useEffect(() => {
+    if (!inGame) return
+    window.history.pushState({ wbGame: true }, '')
+    const onPop = () => {
+      const g = game
+      if (g && g.status === 'playing' && g.clicks > 0 && !window.confirm('Leave this game? Your progress will be lost.')) {
+        window.history.pushState({ wbGame: true }, '')
+        return
+      }
+      controls.quit()
+      if (window.location.pathname !== '/') window.history.replaceState(null, '', '/')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+    // Only re-arm when a game starts/ends, not on every move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inGame, game?.id])
+
+  useEffect(() => {
+    document.title = game?.article ? `${game.article.title} · Wikibingo` : 'Wikibingo'
+  }, [game?.article])
 
   return (
-    <ThemeProvider>
-      <AppLayout>
-        <ErrorBoundary>
-          {view === 'start' ? (
-            <>
-              {gameLoadError && (
-                <div style={{ 
-                  padding: '1rem', 
-                  margin: '1rem', 
-                  background: 'var(--status-error-bg)', 
-                  border: '1px solid var(--status-error-border)', 
-                  borderRadius: '0.5rem', 
-                  color: 'var(--status-error-text)' 
-                }}>
-                  <p style={{ margin: 0, fontWeight: 'bold' }}>Error loading game:</p>
-                  <p style={{ margin: '0.5rem 0 0 0' }}>{gameLoadError}</p>
-                  <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.875rem' }}>You can start a fresh game below.</p>
-                </div>
-              )}
-              <StartScreen onStart={handleStart} onCreateShareableGame={controls.createShareableGame} onReplay={handleReplay} />
-            </>
-          ) : (
-            <ErrorBoundary>
-              <GameScreen
-                state={state}
-                controls={controls}
-                onBackToStart={() => {
-                  // Reset URL to home when starting a new game
-                  if (window.location.pathname !== '/' || window.location.search) {
-                    window.history.pushState({}, '', '/')
-                  }
-                  setView('start')
-                }}
-                onMatchCallbackReady={(callback) => {
-                  onMatchRef.current = callback
-                }}
-              />
-            </ErrorBoundary>
-          )}
-        </ErrorBoundary>
-      </AppLayout>
+    <>
+      {game ? (
+        <GameScreen
+          key={game.id}
+          game={game}
+          controls={controls}
+          onLeave={() => goHome()}
+          onNewCard={() => {
+            controls.quit()
+            void playRandom()
+          }}
+        />
+      ) : dealing && dealing !== 'random' ? (
+        <div className="boot" role="status">
+          <p className="label">Loading game…</p>
+        </div>
+      ) : (
+        <Home onPlay={playRandom} onPlayLink={(l) => void playLink(l)} onPlayEntry={(e) => void playEntry(e)} dealing={Boolean(dealing)} notice={notice} />
+      )}
       <Analytics />
-    </ThemeProvider>
+    </>
   )
 }
-
-
