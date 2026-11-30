@@ -13,17 +13,15 @@ const LABELS = [
 /** Squares get marked in this order; the last five finish the diagonal. */
 const SEQUENCE = [3, 15, 0, 9, 6, 12, 22, 18, 24]
 const STEP_MS = 750
-const HOLD_MS = 2600
 
-/** The home-page example: plays out a short game on a loop. Static for reduced-motion users. */
+/** The home-page example: plays out a short game once, then stays finished. Static for reduced-motion users. */
 export function DemoBoard({ className }: { className?: string }) {
   const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const [step, setStep] = useState(reduced ? SEQUENCE.length : 0)
 
   useEffect(() => {
-    if (reduced) return
-    const done = step >= SEQUENCE.length
-    const id = window.setTimeout(() => setStep(done ? 0 : step + 1), done ? HOLD_MS : step === 0 ? 900 : STEP_MS)
+    if (reduced || step >= SEQUENCE.length) return
+    const id = window.setTimeout(() => setStep(step + 1), step === 0 ? 900 : STEP_MS)
     return () => window.clearTimeout(id)
   }, [step, reduced])
 
